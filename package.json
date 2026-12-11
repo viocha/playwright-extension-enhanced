@@ -1,0 +1,43 @@
+{
+  "name": "playwright-extension-enhanced",
+  "private": true,
+  "version": "0.7.0.1",
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "bun": ">=1.2.0",
+    "node": ">=22"
+  },
+  "scripts": {
+    "postinstall": "wxt prepare",
+    "dev": "wxt -b chrome",
+    "build": "wxt build -b chrome && bun scripts/verify-build.ts chrome-mv3",
+    "typecheck": "bun check -p tsconfig.json",
+    "test:unit": "bun test tests/unit",
+    "test:headless": "node node_modules/@playwright/test/cli.js test --project=chromium-headless --grep-invert @cli",
+    "test:integration": "node node_modules/@playwright/test/cli.js test --project=chromium-headless tests/integration/relay.spec.ts",
+    "test:cli": "node node_modules/@playwright/test/cli.js test --project=chromium-headless --grep @cli tests/cli/compatibility.spec.ts",
+    "test:e2e": "bun run test:headless",
+    "test": "bun run test:unit && bun run test:headless",
+    "test:all": "bun run test && bun run test:cli",
+    "verify": "bun run typecheck && bun run build && bun run test:all",
+    "clean": "wxt clean"
+  },
+  "dependencies": {
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@playwright/cli": "0.1.26",
+    "@playwright/test": "1.66.0",
+    "@types/bun": "1.4.5",
+    "@types/chrome": "0.3.10",
+    "@types/node": "^26.6.12",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.3",
+    "typescript": "6.0.3",
+    "vite": "8.1.6",
+    "wxt": "0.21.5"
+  }
+}

@@ -1,0 +1,22 @@
+node_modules/
+.wxt/
+.output/
+dist/
+.vite/
+test-results/
+playwright-report/
+.playwright/
+*.tsbuildinfo
+npm-debug.log*
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Test coverage
+coverage/
+
+# Local logs
+*.log
