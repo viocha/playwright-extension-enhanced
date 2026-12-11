@@ -18,7 +18,27 @@ test('@cli Playwright CLI attaches and executes a page operation through the ext
     attached = true;
     expect(attachOutput).toContain('attached to `chromium`');
 
-    const code = 'async page => { await page.setContent("<title>cli-relay-smoke</title>"); return { title: await page.title() }; }';
+    const code = `async page => {
+      await page.setContent("<title>cli-relay-smoke</title>");
+      const cdp = await page.context().newCDPSession(page);
+      try {
+        const evaluated = await cdp.send('Runtime.evaluate', {
+          expression: 'document.title',
+          returnByValue: true,
+        });
+        const tabs = await cdp.send('BrowserExtension.call', {
+          method: 'tabs.query',
+          args: [{}],
+        });
+        return {
+          title: await page.title(),
+          cdpTitle: evaluated.result.value,
+          tabCount: tabs.length,
+        };
+      } finally {
+        await cdp.detach();
+      }
+    }`;
     const output = await runPlaywrightCli([
       '-s=' + sessionName,
       '--json',
@@ -28,7 +48,9 @@ test('@cli Playwright CLI attaches and executes a page operation through the ext
     ], extensionBuildPath());
 
     const response = JSON.parse(output) as { result: string };
-    expect(JSON.parse(response.result)).toEqual({ title: 'cli-relay-smoke' });
+    const result = JSON.parse(response.result) as { title: string, cdpTitle: string, tabCount: number };
+    expect(result).toMatchObject({ title: 'cli-relay-smoke', cdpTitle: 'cli-relay-smoke' });
+    expect(result.tabCount).toBeGreaterThan(0);
   } finally {
     if (attached) {
       await runPlaywrightCli(['-s=' + sessionName, 'detach'], extensionBuildPath(), 15_000).catch(() => {});
